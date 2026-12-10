@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUQI AI CLIPPER</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:25px 18px;
+  background:#090d18;color:white;
+  font-family:Arial,sans-serif;
+}
+main{max-width:650px;margin:auto}
+h1{font-size:30px}
+h1 span{color:#ae7aff}
+p{color:#aab1c4;line-height:1.6}
+.panel{
+  background:#151c2d;padding:20px;
+  border-radius:16px;margin-top:30px;
+}
+input{
+  width:100%;padding:16px;
+  background:#090d18;color:white;
+  border:1px solid #444b60;
+  border-radius:10px;font-size:14px;
+}
+button{
+  width:100%;padding:16px;margin-top:14px;
+  background:#9b5cff;color:white;
+  border:0;border-radius:10px;
+  font-weight:bold;font-size:15px;
+}
+#result{margin-top:20px}
+iframe{width:100%;aspect-ratio:16/9;border:0}
+.clips{display:flex;gap:10px;margin-top:20px}
+.clip{
+  flex:1;background:#151c2d;
+  border:1px solid #343b50;
+  border-radius:12px;padding:15px 5px;
+  text-align:center;color:#bd94ff;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>MUQI <span>AI CLIPPER</span></h1>
+<p>Turn long videos into 3 amazing short clips.</p>
+
+<div class="panel">
+  <h3>Paste YouTube Link</h3>
+  <input id="url" placeholder="Paste YouTube URL here">
+  <button onclick="analyze()">ANALYZE VIDEO →</button>
+  <div id="result"></div>
+</div>
+
+<h3>Your 3 AI Clips</h3>
+<div class="clips">
+  <div class="clip">CLIP 01</div>
+  <div class="clip">CLIP 02</div>
+  <div class="clip">CLIP 03</div>
+</div>
+</main>
+
+<script>
+function analyze(){
+  const url=document.getElementById("url").value.trim();
+  const result=document.getElementById("result");
+  let id=null;
+
+  try{
+    const u=new URL(url);
+    if(u.hostname==="youtu.be"){
+      id=u.pathname.slice(1).split("/")[0];
+    }else if(
+      ["youtube.com","www.youtube.com","m.youtube.com"]
+      .includes(u.hostname)
+    ){
+      id=u.searchParams.get("v");
+      if(!id && u.pathname.startsWith("/shorts/"))
+        id=u.pathname.split("/")[2];
+    }
+
+    if(!id || !/^[\w-]{11}$/.test(id))
+      throw new Error();
+
+    result.innerHTML=
+      '<p>Video ditemukan!</p>'+
+      '<iframe src="https://www.youtube.com/embed/'+
+      encodeURIComponent(id)+'" allowfullscreen></iframe>';
+
+  }catch(e){
+    result.innerHTML=
+      '<p style="color:#ff7777">Link YouTube tidak valid.</p>';
+  }
+}
+</script>
+</body>
+</html>
