@@ -1,98 +1,141 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MUQI AI CLIPPER</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;padding:25px 18px;
-  background:#090d18;color:white;
-  font-family:Arial,sans-serif;
-}
-main{max-width:650px;margin:auto}
-h1{font-size:30px}
-h1 span{color:#ae7aff}
-p{color:#aab1c4;line-height:1.6}
-.panel{
-  background:#151c2d;padding:20px;
-  border-radius:16px;margin-top:30px;
-}
-input{
-  width:100%;padding:16px;
-  background:#090d18;color:white;
-  border:1px solid #444b60;
-  border-radius:10px;font-size:14px;
-}
-button{
-  width:100%;padding:16px;margin-top:14px;
-  background:#9b5cff;color:white;
-  border:0;border-radius:10px;
-  font-weight:bold;font-size:15px;
-}
-#result{margin-top:20px}
-iframe{width:100%;aspect-ratio:16/9;border:0}
-.clips{display:flex;gap:10px;margin-top:20px}
-.clip{
-  flex:1;background:#151c2d;
-  border:1px solid #343b50;
-  border-radius:12px;padding:15px 5px;
-  text-align:center;color:#bd94ff;
-}
+body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 7%;border-bottom:1px solid #252b3b}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span{color:#8b7cff}
+main{max-width:850px;margin:55px auto;padding:20px}
+.hero{text-align:center;margin-bottom:35px}
+.hero h1{font-size:42px;margin:0 0 12px}
+.hero h1 span{color:#8b7cff}
+.hero p{color:#aab1c5;line-height:1.6}
+.panel{background:#141b2c;border:1px solid #29324a;padding:25px;border-radius:18px}
+label{display:block;margin:18px 0 9px;font-weight:bold}
+input,textarea{width:100%;padding:15px;background:#0b1120;border:1px solid #35405b;border-radius:10px;color:white;font-size:15px}
+textarea{min-height:190px;resize:vertical;line-height:1.6}
+button{width:100%;margin-top:20px;padding:16px;border:0;border-radius:10px;background:#806cff;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+#status{margin-top:18px;color:#b6bce0;line-height:1.6}
+#results{margin-top:25px}
+.clip{background:#141b2c;border:1px solid #35405b;padding:20px;margin:14px 0;border-radius:13px}
+.clip h3{color:#a99cff}
+.clip p{line-height:1.6;color:#d4d8e5}
+.time{color:#8b7cff;font-weight:bold}
+footer{text-align:center;padding:35px;color:#747d96;font-size:13px}
 </style>
 </head>
 <body>
+<header>
+<div class="logo">MUQI <span>AI CLIPPER</span></div>
+</header>
+
 <main>
-<h1>MUQI <span>AI CLIPPER</span></h1>
-<p>Turn long videos into 3 amazing short clips.</p>
+<section class="hero">
+<h1>Turn Videos Into <span>Viral Clips</span></h1>
+<p>AI-powered video analysis. Discover 3 engaging moments for YouTube Shorts, TikTok and Reels.</p>
+</section>
 
-<div class="panel">
-  <h3>Paste YouTube Link</h3>
-  <input id="url" placeholder="Paste YouTube URL here">
-  <button onclick="analyze()">ANALYZE VIDEO →</button>
-  <div id="result"></div>
-</div>
+<section class="panel">
+<label for="youtube">YouTube Video URL (optional)</label>
+<input id="youtube" type="url" placeholder="https://youtube.com/watch?v=...">
 
-<h3>Your 3 AI Clips</h3>
-<div class="clips">
-  <div class="clip">CLIP 01</div>
-  <div class="clip">CLIP 02</div>
-  <div class="clip">CLIP 03</div>
-</div>
+<label for="transcript">Video Transcript</label>
+<textarea id="transcript" placeholder="Paste your video transcript here. Include timestamps if available, for example:
+
+[00:00] Welcome to today's video...
+[00:35] Here is something amazing...
+[01:20] Let me show you..."></textarea>
+
+<button id="generate" onclick="generateClips()">GENERATE 3 CLIPS</button>
+<div id="status"></div>
+</section>
+
+<section id="results"></section>
 </main>
 
+<footer>MUQI AI CLIPPER © 2026</footer>
+
 <script>
-function analyze(){
-  const url=document.getElementById("url").value.trim();
-  const result=document.getElementById("result");
-  let id=null;
+const API_URL = "https://muqi-ai-clipper-api.christopver05.workers.dev";
+
+async function generateClips(){
+  const transcript=document.getElementById("transcript").value.trim();
+  const youtube=document.getElementById("youtube").value.trim();
+  const button=document.getElementById("generate");
+  const status=document.getElementById("status");
+  const results=document.getElementById("results");
+
+  if(!transcript){
+    status.textContent="Please paste your video transcript first.";
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="ANALYZING...";
+  status.textContent="Gemini is analyzing your transcript. Please wait...";
+  results.innerHTML="";
+
+  const prompt=`
+You are an expert viral short-form video editor.
+Analyze this video transcript and identify exactly 3 strong clip opportunities.
+
+For each clip provide:
+1. Clip title
+2. Start timestamp
+3. End timestamp
+4. Strong opening hook
+5. Why viewers will watch
+6. Suggested English on-screen caption
+
+Return the answer in clear English.
+Do not invent exact timestamps if the transcript does not contain timestamps. In that case label them as estimates and explain that the full video must be checked.
+
+YouTube URL: ${youtube || "Not provided"}
+
+TRANSCRIPT:
+${transcript}
+`;
 
   try{
-    const u=new URL(url);
-    if(u.hostname==="youtu.be"){
-      id=u.pathname.slice(1).split("/")[0];
-    }else if(
-      ["youtube.com","www.youtube.com","m.youtube.com"]
-      .includes(u.hostname)
-    ){
-      id=u.searchParams.get("v");
-      if(!id && u.pathname.startsWith("/shorts/"))
-        id=u.pathname.split("/")[2];
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt})
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.details || data.error || "API request failed");
     }
 
-    if(!id || !/^[\w-]{11}$/.test(id))
-      throw new Error();
+    const answer=data.answer || "No result returned.";
 
-    result.innerHTML=
-      '<p>Video ditemukan!</p>'+
-      '<iframe src="https://www.youtube.com/embed/'+
-      encodeURIComponent(id)+'" allowfullscreen></iframe>';
+    const heading=document.createElement("h2");
+    heading.textContent="Your 3 Clip Recommendations";
+    results.appendChild(heading);
 
-  }catch(e){
-    result.innerHTML=
-      '<p style="color:#ff7777">Link YouTube tidak valid.</p>';
+    const output=document.createElement("div");
+    output.className="clip";
+    const content=document.createElement("p");
+    content.style.whiteSpace="pre-wrap";
+    content.textContent=answer;
+    output.appendChild(content);
+    results.appendChild(output);
+
+    status.textContent="Analysis complete!";
+  }catch(error){
+    status.textContent="Error: "+error.message;
+  }finally{
+    button.disabled=false;
+    button.textContent="GENERATE 3 CLIPS";
   }
 }
 </script>
