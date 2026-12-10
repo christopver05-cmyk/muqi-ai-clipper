@@ -1,6 +1,7 @@
 
 import express from "express";
 import cors from "cors";
+import { analyzeTranscript } from "./ai.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -12,8 +13,7 @@ app.get("/", (req, res) => {
   res.json({
     status: "online",
     app: "MUQI AI CLIPPER",
-    version: "2.0.0",
-    message: "Backend is ready"
+    version: "2.1.0"
   });
 });
 
@@ -23,35 +23,30 @@ app.get("/health", (req, res) => {
 
 app.post("/api/analyze", async (req, res) => {
   try {
-    const { youtubeUrl } = req.body;
+    const { transcript } = req.body;
 
-    if (!youtubeUrl) {
+    if (!transcript) {
       return res.status(400).json({
-        error: "YouTube URL wajib diisi"
+        error: "Transkrip video wajib diisi"
       });
     }
 
-    const validUrl =
-      /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(youtubeUrl);
-
-    if (!validUrl) {
-      return res.status(400).json({
-        error: "Link YouTube tidak valid"
-      });
-    }
+    const result = await analyzeTranscript(
+      transcript,
+      process.env.GEMINI_API_KEY
+    );
 
     return res.json({
       success: true,
-      status: "received",
-      message: "Link video berhasil diterima. Mesin analisis akan ditambahkan pada tahap berikutnya.",
-      youtubeUrl,
-      clips: []
+      answer: result
     });
 
   } catch (error) {
+    console.error("MUQI ERROR:", error);
+
     return res.status(500).json({
-      error: "Server error",
-      details: error.message
+      success: false,
+      error: error.message
     });
   }
 });
