@@ -1,4 +1,13 @@
+import { execFile } from "node:child_process";
 
+execFile("ffmpeg", ["-version"], (error, stdout) => {
+  if (error) {
+    console.error("FFMPEG ERROR:", error.message);
+  } else {
+    console.log("FFMPEG SIAP DIGUNAKAN");
+    console.log(stdout.split("\n")[0]);
+  }
+});
 import express from "express";
 import cors from "cors";
 import { analyzeTranscript } from "./ai.js";
