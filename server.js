@@ -96,11 +96,7 @@ execFile("ffmpeg", ["-version"], (error, stdout) => {
 
 // HALAMAN UTAMA
 app.get("/", (req, res) => {
-  res.json({
-    status: "online",
-    app: "MUQI AI CLIPPER",
-    version: "5.0.0"
-  });
+  res.sendFile(process.cwd() + "/index.html");
 });
 
 // HEALTH CHECK
