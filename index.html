@@ -2,103 +2,236 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MUQI AI CLIPPER</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif}
-header{padding:22px 7%;border-bottom:1px solid #252b3b}
-.logo{font-size:25px;font-weight:900}
-.logo span{color:#8b7cff}
-main{max-width:850px;margin:50px auto;padding:20px}
-.hero{text-align:center;margin-bottom:35px}
-.hero h1{font-size:38px}
-.hero span{color:#8b7cff}
-.hero p{color:#aab1c5;line-height:1.6}
-.panel,.clip{background:#141b2c;border:1px solid #29324a;padding:25px;border-radius:16px}
-label{display:block;margin:18px 0 9px;font-weight:bold}
-input,textarea{width:100%;padding:15px;background:#0b1120;border:1px solid #35405b;border-radius:10px;color:white;font-size:15px}
-textarea{min-height:190px;resize:vertical}
-button{width:100%;margin-top:20px;padding:16px;border:0;border-radius:10px;background:#806cff;color:white;font-size:16px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-#status{margin-top:18px;line-height:1.6;color:#c5c9df}
-#results{margin-top:25px}
-.clip{margin-top:15px;white-space:pre-wrap;line-height:1.7}
-footer{text-align:center;padding:30px;color:#747d96}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MUQI AI CLIPPER</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: #f5f7ff;
+    }
+    .container {
+      max-width: 850px;
+      margin: 50px auto;
+      padding: 24px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+    .header h1 {
+      font-size: 36px;
+      margin-bottom: 8px;
+      color: #8b9cff;
+    }
+    .header p { color: #9da9c8; }
+    .card {
+      background: #151d32;
+      border: 1px solid #293653;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    h2 { font-size: 19px; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 9px;
+      border: 1px solid #354363;
+      font-size: 15px;
+    }
+    input {
+      background: #0d1528;
+      color: white;
+    }
+    button {
+      background: #6578ff;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .secondary { background: #263653; }
+    #status {
+      color: #a9b7d8;
+      margin-top: 18px;
+      white-space: pre-wrap;
+    }
+    .note {
+      color: #a9b7d8;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    @media(max-width:600px) {
+      .container { margin: 15px auto; padding: 15px; }
+      .header h1 { font-size: 28px; }
+    }
+  </style>
 </head>
 <body>
-<header><div class="logo">MUQI <span>AI CLIPPER</span></div></header>
-<main>
-<section class="hero">
-<h1>Turn Videos Into <span>Viral Clips</span></h1>
-<p>AI-powered video analysis for YouTube Shorts, TikTok and Reels.</p>
-</section>
+  <main class="container">
+    <header class="header">
+      <h1>MUQI AI CLIPPER</h1>
+      <p>AI Video Clipping Studio</p>
+    </header>
 
-<section class="panel">
-<label>YouTube Video URL</label>
-<input id="youtube" type="url" placeholder="Paste YouTube link">
+    <section class="card">
+      <h2>01. Upload Video</h2>
+      <p class="note">
+        Upload video yang kamu miliki atau sudah mendapat izin penggunaannya.
+        Maksimum ukuran file saat ini 100 MB.
+      </p>
+      <input type="file" id="videoFile" accept="video/*">
+      <button id="uploadBtn" onclick="uploadVideo()">
+        Upload ke Google Drive
+      </button>
+    </section>
 
-<label>Video Transcript</label>
-<textarea id="transcript" placeholder="Paste transcript with timestamps here..."></textarea>
+    <section class="card">
+      <h2>02. YouTube Video</h2>
+      <p class="note">
+        Masukkan link video yang kamu miliki atau memiliki izin untuk diproses.
+      </p>
+      <input
+        type="url"
+        id="youtubeUrl"
+        placeholder="https://www.youtube.com/watch?v=..."
+      >
+      <button class="secondary" onclick="analyzeYoutube()">
+        Analisis Video YouTube
+      </button>
+    </section>
 
-<button id="generate" onclick="generateClips()">ANALYZE VIDEO</button>
-<div id="status"></div>
-</section>
-<section id="results"></section>
-</main>
-<footer>MUQI AI CLIPPER © 2026</footer>
+    <section class="card">
+      <h2>03. Analisis Transkrip</h2>
+      <textarea
+        id="transcript"
+        placeholder="Masukkan transkrip video..."
+        style="width:100%;height:130px;margin-top:12px;padding:14px;border-radius:9px;background:#0d1528;color:white;border:1px solid #354363;"
+      ></textarea>
+      <button class="secondary" onclick="analyzeTranscript()">
+        Analisis dengan AI
+      </button>
+    </section>
 
-<script>
-const API_URL = "https://muqi-ai-clipper-production.up.railway.app";
+    <section class="card">
+      <h2>Status Proses</h2>
+      <div id="status">MUQI AI CLIPPER siap digunakan.</div>
+    </section>
+  </main>
 
-async function generateClips(){
-  const transcript=document.getElementById("transcript").value.trim();
-  const button=document.getElementById("generate");
-  const status=document.getElementById("status");
-  const results=document.getElementById("results");
+  <script>
+    const API = window.location.origin;
 
-  if(!transcript){
-    status.textContent="Please paste a video transcript first.";
-    return;
-  }
+    async function uploadVideo() {
+      const file = document.getElementById("videoFile").files[0];
+      const status = document.getElementById("status");
+      const button = document.getElementById("uploadBtn");
 
-  button.disabled=true;
-  button.textContent="ANALYZING...";
-  status.textContent="MUQI AI is analyzing your video transcript...";
-  results.innerHTML="";
+      if (!file) {
+        status.textContent = "Pilih video terlebih dahulu.";
+        return;
+      }
 
-  try{
-    const response=await fetch(API_URL+"/api/analyze",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({transcript})
-    });
+      const formData = new FormData();
+      formData.append("video", file);
 
-    const data=await response.json();
+      button.disabled = true;
+      status.textContent = "Sedang mengupload video...";
 
-    if(!response.ok){
-      throw new Error(data.error || "Analysis failed");
+      try {
+        const response = await fetch(API + "/api/drive/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || "Upload gagal");
+        }
+
+        status.textContent =
+          "Upload berhasil!\n" +
+          "Nama: " + data.file.name +
+          "\nID: " + data.file.id;
+
+      } catch (error) {
+        status.textContent = "Error: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
     }
 
-    const heading=document.createElement("h2");
-    heading.textContent="MUQI AI CLIP REPORT";
-    results.appendChild(heading);
+    async function analyzeTranscript() {
+      const transcript = document.getElementById("transcript").value;
+      const status = document.getElementById("status");
 
-    const output=document.createElement("div");
-    output.className="clip";
-    output.textContent=data.answer;
-    results.appendChild(output);
+      if (!transcript.trim()) {
+        status.textContent = "Masukkan transkrip terlebih dahulu.";
+        return;
+      }
 
-    status.textContent="Analysis complete!";
-  }catch(error){
-    status.textContent="Error: "+error.message;
-  }finally{
-    button.disabled=false;
-    button.textContent="ANALYZE VIDEO";
-  }
-}
-</script>
+      status.textContent = "AI sedang menganalisis...";
+
+      try {
+        const response = await fetch(API + "/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transcript })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || "Analisis gagal");
+        }
+
+        status.textContent = JSON.stringify(data.answer, null, 2);
+
+      } catch (error) {
+        status.textContent = "Error: " + error.message;
+      }
+    }
+
+    async function analyzeYoutube() {
+      const videoUrl = document.getElementById("youtubeUrl").value.trim();
+      const status = document.getElementById("status");
+
+      if (!videoUrl) {
+        status.textContent = "Masukkan link YouTube terlebih dahulu.";
+        return;
+      }
+
+      status.textContent = "Memproses permintaan YouTube...";
+
+      try {
+        const response = await fetch(API + "/api/youtube", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ videoUrl })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || "Pemrosesan gagal");
+        }
+
+        status.textContent = JSON.stringify(data.result, null, 2);
+
+      } catch (error) {
+        status.textContent = "Error: " + error.message;
+      }
+    }
+  </script>
 </body>
 </html>
